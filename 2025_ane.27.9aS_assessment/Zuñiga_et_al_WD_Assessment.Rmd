@@ -1,0 +1,671 @@
+---
+title: "Anchovy in ICES Subdivision 9a South (ane.27.9a Southern Stock): Assessment for WGHANSA-2 2025 using age-structured data in SS3."
+author: |
+  María José Zúñiga\thanks{Centro Oceanográfico de Cádiz (COCAD-IEO), CSIC},
+  Fernando Ramos\thanks{Centro Oceanográfico de Cádiz (COCAD-IEO), CSIC},
+  Jorge Tornero\thanks{Centro Oceanográfico de Cádiz (COCAD-IEO), CSIC}
+header-includes:
+  - \usepackage{fancyhdr}
+  - \usepackage{array}
+  - \usepackage{booktabs}
+  - \usepackage{threeparttablex}
+  - \usepackage{longtable}
+  - \usepackage{float}
+  - \usepackage{caption}
+  - \usepackage{graphicx}
+  - \usepackage{lscape}
+  - \pagestyle{fancy}
+  - \fancyhf{}                        % clear header and footer
+  - \renewcommand{\headrulewidth}{0pt}
+  - \renewcommand{\footrulewidth}{0pt}
+  - \fancyhead{}
+  - \fancyfoot[R]{\thepage}
+  - \makeatletter
+  - \fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}}
+  - \makeatother
+  - \addtolength{\headheight}{2.5cm}
+  - \captionsetup[table]{name=Table,labelsep=period}
+  - \captionsetup[figure]{name=Figure,labelsep=period}
+  - \captionsetup{justification=justified,format=plain,font=small,margin=1pt}
+output:
+  pdf_document:
+    keep_tex: true
+    toc: false
+    toc_depth: '3'
+    number_sections: true
+  word_document:
+    toc: false
+    toc_depth: '3'
+always_allow_html: true
+geometry: left=3cm,right=3cm,top=2cm,bottom=4.5cm
+urlcolor: blue
+csl: "boot/data/ices-journal-of-marine-science.csl"
+bibliography: "boot/data/report_biblio.bib"
+link-citations: true
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+
+\mbox{}  
+\mbox{}  
+\mbox{}
+
+
+\renewcommand{\tablename}{Tabla}
+\newpage
+
+\mbox{} \setcounter{tocdepth}{3} \tableofcontents \newpage
+
+
+```{r pkgs, echo=FALSE, message=FALSE, warning=FALSE}
+library(knitr)
+library(icesAdvice)
+library(flextable)
+library(FLCore)
+library(officedown)
+library(officer)
+library(TAF)
+library(png)
+library(grid)
+library(gridExtra)
+library(tidyverse)
+library(r4ss)
+library(kableExtra)
+```
+
+
+
+```{r setup, knitr, echo=FALSE, message=FALSE, warning=FALSE}
+library(knitr)
+opts_chunk$set(echo=FALSE, message=FALSE, warning=FALSE, fig.pos="H",fig.align = 'center',out.width = "95%" )
+# To print the inline numbers using normal notation and not scientific notation.
+options(scipen=999)
+
+```
+
+
+```{r load}
+run_esc<-"boot/data/" 
+esc<-  "NewYear_v3" #readLines(paste0(run_esc,"Esc.txt")) 
+
+
+path_dat<-paste0("data/run/",esc)
+path_mod<-paste0("report/run/",esc)
+path_out<-paste0("output/run/",esc)
+path_retro<-paste0("report/retro/",esc)
+# load
+load(paste0(path_mod,"/report.RData"))
+load(paste0(path_mod,"/tables_run.RData"))
+load(paste0(path_dat,"/update2025/inputData.RData")) 
+load(paste0(path_out,"/output.RData"))
+load(paste0(path_retro,"/table_mohns_rho.RData"))
+load(paste0(path_mod,"/Comparison.RData"))
+
+```
+
+# Introduction
+
+The European anchovy (*Engraulis encrasicolus*) is a small pelagic species, typically reaching less than 20 cm in length and living up to three years. Its short lifespan and high fecundity make it particularly sensitive to environmental variability, such as changes in temperature, wind regimes, and river discharges, which strongly influence recruitment success and drive fluctuations in population abundance.
+
+Based on an extensive body of work on stock identification and strong evidence supporting a differentiated population structure, @ICES2024_WKBANSP agreed to split the former anchovy stock in Division 9a (ane.27.9a) into two distinct management units: the western stock, covering ICES Subdivisions 9a North, 9a Central–North, and 9a Central–South (ane.27.9a.w), and the southern stock, encompassing the Gulf of Cadiz and the southern Portuguese coast (ane.27.9a.s; Figure \ref{fig:Stockane9a}).
+
+Since 2018, fishing opportunities have already been provided separately for the two components formerly included within the single 9a stock [@ICES2018_WKPELA]. Therefore, this restructuring does not alter the current provision of catch advice for these management areas.
+
+```{r fig.cap="\\label{fig:Stockane9a} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Map showing the division of the former anchovy stock in ICES Division 9a into two new stocks: anchovy 9a West (light orange) and anchovy 9a South (light blue). The 9a South stock is further divided between Portuguese and Spanish waters, while the 9a West stock comprises the 9a North, 9a Central–North, and 9a Central–South subdivisions.",out.width="65%"}
+include_graphics(file.path("boot/data/Stockane9a.png"))
+
+```
+
+
+In the Gulf of Cadiz, where anchovy is a key commercial resource, studies indicate that the stock is highly dependent on environmental variability, showing periods of successful recruitment followed by abrupt declines in abundance. Given this pattern of variability, it is essential to evaluate management strategies that incorporate a reliable index of recruitment strength. In line with this approach, ICES guidelines (ICES WKDLSSLS 1 and 2; [@ICES2019_WKDLSSLS_1; @ICES2020_WKDLSSLS_2]) emphasize the importance of minimizing the temporal lag between data collection, scientific advice, and the implementation of management measures.
+
+The stock assessment is carried out within the framework of the ICES Working Group on Southern Horse Mackerel, Anchovy, and Sardine in the Iberian Waters (ICES-WGHANSA), which meets twice a year: (a) WGHANSA-1 (late May) – providing advice for stocks managed under a July–June management cycle, and (b) WGHANSA-2 (late in the year) – providing advice for stocks managed under a calendar-year cycle (January–December) (Figure \ref{fig:calendario_gestion}).
+
+In this context, since 2018 [@ICES2018_WKPELA], the anchovy stock in Division 9a has been managed under a July–June cycle. The TAC was set shortly after obtaining the relative spawning biomass ($SSB$) estimates derived from the Gadget assessment model adopted during the 2018 benchmark. These SSB estimates served as biomass indicators within the ICES Category 3 “1-over-2” rule used for providing catch advice (see below). The Gadget model used as abundance indices the biomass-at-age (1+) estimates from the spring *PELAGO* survey and the summer *ECOCADIZ* survey.
+
+In 2024, a new benchmark assessment (WKBANSP 2024; @ICES2024_WKBANSP) was conducted just before the second WGHANSA-2 2024 meeting. As a result, a definitive separation between the western and southern components was proposed, defining two independent stocks. For the new southern management unit, ICES WKBANSP reclassified the stock as a Category 1 stock and recommended the implementation of a new assessment model based on Stock Synthesis (SS3). This model includes an updated recruitment index derived from the biomass of age-0 individuals estimated during the autumn acoustic survey *ECOCADIZ-RECLUTAS*. In addition, the benchmark recommended a transition to a management calendar aligned with the calendar year, i.e. from 1 January to 31 December (Figure \ref{fig:calendario_gestion}).
+
+
+```{r fig.cap="\\label{fig:calendario_gestion} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Management calendar showing the transition from a July–June to a January–December management cycle following the 2024 benchmark (WKBANSP 2024).",out.width="70%"}
+include_graphics(file.path("boot/data/calendarioGestion.png"))
+
+```
+
+Although the 2024 assessment classified the stock as Category 1 and included short-term projections, it was not yet possible to apply the Maximum Sustainable Yield ($MSY$)–based B<sub>escapement</sub> approach used for short-lived species, due to the absence of a defined fishing mortality cap ($F_{cap}$). Consequently, catch advice for 2025 was provided under the ICES framework for short-lived Category 3 stocks, using the 1-over-2 rule. In contrast, the approach for Category 1 and 2 stocks can be based on the MSY B<sub>escapement</sub> strategy, provided that a Management Strategy Evaluation (MSE) is conducted to define an $F_{cap}$ value that maintains the long-term probability of spawning stock biomass ($SSB$) falling below $B_{lim}$ at less than 5 %. Within this framework, the first step involves developing an operational model that realistically simulates the main biological processes of the species’ life cycle —spawning, growth, recruitment, and mortality— while integrating all available information. Since the benchmark for implementing the MSE approach has been postponed to 2026, to allow sufficient time to define $F_{cap}$ while accounting for uncertainty in biological parameters, the 2025 assessment will also apply the 1-over-2 rule for providing the 2026 catch advice.
+
+The present Working Document describes the input data, Stock Synthesis (SS3) model configuration, key fitting procedures, residual diagnostics, and the main assessment results that form the basis for the 2026 catch advice. This document accompanies the WGHANSA-2 2025 assessment and should be read in conjunction with Section 4 of the ICES report.
+
+# Population dynamics modelling of anchovy in the Gulf of Cadiz 
+
+The assessment of the southern anchovy stock (ICES Subdivision 9a South) was conducted using Stock Synthesis (SS3; [@Methot2013]). SS3 is a generalized, age- and/or length-based model that provides high flexibility in the types of data that can be included, the functional forms applied to biological processes, the level of model complexity, and the number of parameters that can be estimated. The model is coded in C++ with parameter estimation enabled through automatic differentiation (www.admb-project.org) and is available within the NOAA Fisheries Integrated Toolbox (https://noaa-fisheries-integrated-toolbox.github.io/SS3). A detailed description and discussion of the model can be found in [@Methot2013].
+
+
+
+# Data
+
+The assessment of the southern anchovy stock in ICES Subdivision 9a South was carried out for the period 1989–2025, following the methods and configurations agreed upon during the most recent benchmark workshop (WKBANSP 2024; [@ICES2024_WKBANSP]). This quarterly, age-structured, single-area model represents the population with four age classes (ages 0–3, with age 3 being the oldest) and combined sexes (males and females modelled jointly).
+
+Input data include total catch (in biomass) and age composition (in proportions) from the commercial *SEINE* fleet, as well as biomass indices and age composition data from two acoustic survey series: *PELAGO* (spring) and *ECOCADIZ* (summer). Age composition data from *PELAGO* are included only for the period 2014–2025, during which age–length keys were available, as specified in [@ICES2018_WKPELA]. The recruitment index is based on the biomass of age-0 individuals estimated from the autumn acoustic survey *ECOCADIZ-RECLUTAS*, which provides a direct measure of recruitment strength. Estimates of spawning stock biomass (SSB) are derived from the triennial *BOCADEVA* survey series (summer), based on the Daily Egg Production Method (DEPM). To account for the seasonal variability in catches, the *SEINE* fleet was divided into four quarterly fleets. Following the updated assessment calendar (annual assessments conducted during WGHANSA-2 in November of year y), the data included in the model correspond to all historical series available up to and including year y, defined as the “last year” according to ICES terminology.
+
+Figure \ref{fig:input_data} provides a visual summary of the input data used in the model, grouped into three main categories: catches, abundance indices, and age compositions. Data are displayed across time (years) and represented by circles whose size reflects the relative magnitude of each observation.
+
+
+```{r fig.cap="\\label{fig:input_data} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Summary of model data input by year, where circle area is relative within a data type. Circles are proportional to total catch for catches, to precision for indices and to total sample size for age compositions.",out.width="60%"}
+include_graphics(file.path(path_mod,"fig_input_data.png"))
+
+```
+
+
+## Catches 
+
+```{r}
+catchy.1<-catch %>% filter(year==2024)
+catchy<-catch %>% filter(year==2025)
+```
+
+Anchovy catches in the Gulf of Cadiz exhibit a clear seasonal pattern, with `r (round(quarterly_avg$average_proportion[2],2)*100)`% of the total catch concentrated in the second quarter (Q2), averaging `r (round(quarterly_avg$average_catch[2],0))` tons historically. This is followed by the third quarter (Q3) with `r (round(quarterly_avg$average_proportion[3],2)*100)`% (`r (round(quarterly_avg$average_catch[3],2))` tons), the first quarter (Q1) with `r (round(quarterly_avg$average_proportion[1],2)*100)`% (`r (round(quarterly_avg$average_catch[1],2))` tons), and the fourth quarter (Q4) with `r (round(quarterly_avg$average_proportion[4],2)*100)`% (`r (round(quarterly_avg$average_catch[4],2))` tons).
+
+In 2025, first-quarter catches were `r round((1-catchy$catch[1]/quarterly_avg$average_catch[1])*100,0)`% lower than the historical average, while catches in the second, third, and fourth quarters increased by `r round((catchy$catch[2]/quarterly_avg$average_catch[2]-1)*100,0)`%, `r round((catchy$catch[3]/quarterly_avg$average_catch[3]-1)*100,0)`%, and `r round((catchy$catch[4]/quarterly_avg$average_catch[4]-1)*100,0)`%, respectively (Figures \ref{fig:catches} and  Table \ref{tab:tb_catches}).
+
+Compared with 2024, the 2025 catches showed an decrease of `r round((1-catchy$catch[1]/catchy.1$catch[1])*100,0)`% in Q1, by `r round((1-catchy$catch[2]/catchy.1$catch[2])*100,0)` % in Q2, and by `r round((1-catchy$catch[3]/catchy.1$catch[3])*100,0)`% in Q3, and  increase by `r round((catchy$catch[4]/catchy.1$catch[4]-1)*100,0)`% in Q4. Catches in Q4 for 2025 correspond only to the Spanish fleet and include data from October.
+
+
+```{r fig.cap="\\label{fig:catches} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Time series of quarterly catches.",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_catches.png"))
+```
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tab:tb_catches} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Time series data of quarterly catches .}
+\includegraphics[width=0.50\linewidth]{`r file.path(path_mod,"tb_catches.png")`}
+\end{table}
+
+
+```{r fig.cap="\\label{fig:tb_catches} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Time series data of quarterly catches ",out.width="50%",eval=FALSE}
+include_graphics(file.path(path_mod,"tb_catches.png"))
+```
+
+
+
+## Abundance indices
+
+
+```{r}
+pela_y1<-indices %>% filter(year==2024&index==5)
+pela_y<-indices %>% filter(year==2025&index==5)
+
+ecoR_y1<-indices %>% filter(year==2024&index==8)
+ecoR_y<-indices %>% filter(year==2025&index==8)
+```
+
+The updated acoustic biomass indices *PELAGO* and *ECOCADIZ-RECLUTAS* provide the most recent information on the adult and juvenile components of the anchovy stock in the Gulf of Cadiz (Figure \ref{fig:indiceBiomass}).  *PELAGO*, conducted in spring from 1999 to 2025, covers the adult  component of the stock. Biomass estimates range from 7395 t in 2010 to a maximum of 65345 t in 2016. In recent years, biomass increased from `r round(pela_y1$obs,0)` t in 2024 to `r round(pela_y$obs,0)` t in 2025, representing a `r round((pela_y$obs/pela_y1$obs-1)*100,0)`% increase compared to the previous year and about `r round((pela_y$obs/mean(indices$obs[indices$index==5],na.rm=TRUE)-1)*100,0)`% above the historical average of the series. *ECOCADIZ-RECLUTAS*, conducted in autumn since 2014, provides an independent measure of recruitment (age-0 biomass). Biomass estimates range between 3834 t in 2018 and 36405 t in 2019. The index increase from `r round(ecoR_y1$obs,0)` t in 2024 to `r round(ecoR_y$obs,0)` t in 2025, corresponding to a `r round((ecoR_y$obs/ecoR_y1$obs-1)*100,0)`% change from the previous year, and is `r round((ecoR_y$obs/mean(indices$obs[indices$index==8],na.rm=TRUE)-1)*100,0)`% relative to the historical mean.  Complementary series from *ECOCADIZ* (2004–2023) and *BOCADEVA* (2005–2023) contribute additional information on adult and juvenile biomass, with maximum values of 57700 t (2019) and 81466 t (2020), and recent estimates of 9714 t (*ECOCADIZ*, 2023) and 15138 t (*BOCADEVA*, 2023).  
+
+
+```{r fig.cap="\\label{fig:indiceBiomass} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Biomass estimates from \\textit{PELAGO}, \\textit{ECOCADIZ}, \\textit{BOCADEVA}, and \\textit{ECOCADIZ-RECLUTAS surveys}.",out.width="70%"}
+
+include_graphics(file.path(path_mod,"/fig_indiceBiomass.png"))
+```
+
+As shown also in the raw data (Table \ref{tb:index}), these patterns reflect interannual variability in abundance, with periods of increase followed by declines during the later years of each series.
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tb:index} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Acoustic biomass (ton) by surveys \textit{PELAGO}, \textit{ECOCADIZ}, \textit{BOCADEVA}, and \textit{ECOCADIZ-RECLUTAS}.}
+\includegraphics[width=0.70\linewidth]{`r file.path(path_mod,"tb_index.png")`}
+\end{table}
+
+
+
+```{r fig.cap="\\label{tb:index} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Acoustic biomass (ton) by surveys \\textit{PELAGO}, \\textit{ECOCADIZ}, \\textit{BOCADEVA}, and \\textit{ECOCADIZ-RECLUTAS}.",out.width="80%",eval=FALSE}
+
+include_graphics(file.path(path_mod,"tb_index.png"))
+```
+
+
+## Age composition
+
+The age composition data of the commercial fleet (*SEINE*) cover the period 1989–2025 and include four age groups (0–3) (Figure \ref{fig:agecomp_Seine}). On average, age-1 individuals account for approximately `r round(mean(agecomp_fleet$a1, na.rm = TRUE)*100,0)`% of the total catches throughout the time series, while ages 0 and 2 contribute around `r round(mean(agecomp_fleet$a0, na.rm = TRUE)*100,0)`% and `r round(mean(agecomp_fleet$a2, na.rm = TRUE)*100,0)`%, respectively. Age-3 individuals are marginal, representing less than `r round(mean(agecomp_fleet$a3, na.rm = TRUE)*100,1)`% of the catches. By quarter, catches in Q1 and Q2 are almost entirely composed of age-1 fish, with mean proportions exceeding `r round(mean(agecomp_fleet$a1[agecomp_fleet$month %in% c(3,6)], na.rm = TRUE)*100,0)`%. In Q3, the proportion of age-0 individuals increases up to approximately `r round(max(agecomp_fleet$a0[agecomp_fleet$month==9])*100,0)`%, and in Q4, age-0 fish become dominant as the new year class recruits to the fishery. The proportions of ages 2 and 3 remain low (<10%) and variable among years and quarters, without a consistent temporal trend. 
+
+
+```{r fig.cap="\\label{fig:agecomp_Seine} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Age proportion in the commercial fleet catches (\\textit{SEINE}) by quarter (1989 to 2025)."}
+include_graphics(file.path(path_mod,"fig_agecomp_by_quartersSeine.png"))
+```
+
+
+
+Figure \ref{fig:agecomp_Survey} shows the annual age proportion from the acoustic surveys *PELAGO*  and *ECOCADIZ*  used as input to the model. For the *PELAGO* survey (Q2, 2014–2025), no age-0 fish were recorded  because the survey takes place before the recruitment enters the population. The age structure is therefore concentrated in ages 1–3. Age-1 fish account for between `r round(min(agecomp_pelago$a1)*100,0)`% (2023) and `r round(max(agecomp_pelago$a1)*100,0)`% (2014) of the total, with most years above 80%. Ages 2 and 3 together generally contribute less than 30%.  
+
+The 2025 *PELAGO* update shows an age-1 proportion of `r round(agecomp_pelago$a1[agecomp_pelago$year==2025]*100,0)`% and an age-2 proportion of `r round(agecomp_pelago$a2[agecomp_pelago$year==2025]*100,0)`%, with no age-3 fish recorded. For the *ECOCADIZ* survey (mainly Q3, 2004–2023), age-1 also dominates but, unlike *PELAGO*, age-0 fish are present in most years. When the survey was conducted in Q2 (2004 and 2006), age-0 was 0 by convention. From 2010 onwards, age-0 proportions increased and reached values between `r round(min(agecomp_ecocadiz$a0[agecomp_ecocadiz$year>=2010])*100,0)`% and `r round(max(agecomp_ecocadiz$a0[agecomp_ecocadiz$year>=2010])*100,0)`%. In the same period, age-1 proportions ranged from about `r round(min(agecomp_ecocadiz$a1[agecomp_ecocadiz$year>=2010])*100,0)`% to `r round(max(agecomp_ecocadiz$a1[agecomp_ecocadiz$year>=2010])*100,0)`%, while ages 2 and 3 remained low (generally <10%).  In the last available year (2023), *ECOCADIZ* recorded `r round(agecomp_ecocadiz$a0[agecomp_ecocadiz$year==2023]*100,0)`% age-0 and `r round(agecomp_ecocadiz$a1[agecomp_ecocadiz$year==2023]*100,0)`% age-1, with ages 2–3 adding <1%.
+
+
+
+```{r fig.cap="\\label{fig:agecomp_Survey} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Age proportion in acoustic surveys estimates  (\\textit{PELAGO} and \\textit{ECOCADIZ}).",out.width="60%"}
+include_graphics(file.path(path_mod,"fig_agecomp_by_quartersSurveys.png"))
+```
+
+
+## Weigth-at-age
+
+The age-specific weight of anchovy in the Gulf of Cadiz was estimated using quarterly data from the *SEINE* fleet and acoustic surveys (*PELAGO*, *ECOCADIZ*, and *ECOCADIZ-RECLUTAS*), applying linear mixed-effects models. Log-transformed individual weight was used as the response variable, with age included as a fixed effect and year as a random effect to account for interannual variability. Estimates cover 1989–2025 for ages 0 to 3.
+
+Figure \ref{fig:weight_at_age} shows the estimated weight-at-age at the beginning of each season. Average weight differences among age classes remain broadly consistent through time, although some seasonal variability is evident. Age-3 individuals exhibit greater interannual variability in mean weight relative to younger age groups. Further methodological details are provided in [@ICES2024_WKBANSP].
+
+```{r fig.cap="\\label{fig:weight_at_age} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Weight at age by quarters.", out.width="60%"}
+include_graphics(file.path(path_mod,"fig_weight_by_quarters.png"))
+```
+
+# Model configuration
+
+```{r include=FALSE}
+param<-output$estimated_non_dev_parameters %>%rownames_to_column(var = "Parameter")
+SR_LN_R0 <- param$Value[param$Parameter == "SR_LN(R0)"]
+sigmaRnew<-dat$ctl$SR_parms$INIT[[3]]
+```
+
+The model incorporates four quarters (Jan-Mar, Apr-Jun, Jul-Sep, Oct-Dec), with the commercial fleet divided into four separate fleets to account for seasonal differences in selectivity patterns. Spawning occurs at the beginning of April, and settlement is set at the beginning of July. Age-specific natural mortality was fixed as M0=2.97 (Gislason methodology) and M1=1.6, M2=M3=2.48 (from likelihood profiles)  [@ICES2024_WKBANSP]. All individuals were assumed to mature at age-1, with no maturity at age-0, and growth was not explicitly modelled. Recruitment was based on lognormal deviations from the Beverton-Holt curve, with equilibrium recruitment (R0) estimated, steepness (h) fixed at 0.8, and sigmaR = 0.33. Recruitment deviations for the early  from `r dat$ctl$last_early_yr_nobias_adj` and  main for `r dat$ctl$MainRdevYrFirst` - `r dat$ctl$MainRdevYrLast` periods in the model are presented in (Figures \ref{fig:stock-recluta}, \ref{fig:Recdevs} and \ref{fig:recdevs2_varcheck}). The initial population, assumed to be in equilibrium, was calculated based on age composition data and average catches (1989–1994) for each season, with initial catches set as Q1=1208, Q2=2033, Q3=683, and Q4=223 tonnes. Fishing mortality was calculated using the hybrid F method, aligning observed catches with tuned F values.  Surveys were treated as relative abundance indices, with catchability modelled via a q linear model, and selectivity was defined as logistic functions fixed over time, except for *BOCADEVA*, where selectivity was set at 1 from age-1, and *ECOCADIZ*, which was split into two periods (2004–2014 and 2015–2023) to account for differences in age patterns. Data weights were set with standard errors of 0.05 for catches and 0.3 for surveys, and age compositions were modelled using a multinomial error structure with a sample size of 100, adjusted iteratively using the Francis method over five iterations. A summary of the final configuration for the assessment model is given in Tables \ref{tb_inputData_desc} and \ref{tb_assumption_desc}.
+
+
+Variance estimates for all estimated parameters are calculated from the Hessian matrix. Minimisation of the likelihood is implemented in phases using standard ADMB process. The phases in which estimation will begin for each parameter are shown in the control file available in the TAF repository for this stock (https://github.com/ices-taf/2025_ane.27.9aS_assessment). The R packages r4ss version `r packageVersion("r4ss")`  [@Taylor2021] and ss3diags version `r packageVersion("ss3diags")` [@Carvalho2021] were used to process and view model outputs. All analyses were conduction in `r R.version.string`. 
+
+```{r fig.cap="\\label{fig:stock-recluta} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Stock-recruit curve with labels on first, last, and years with (log) deviations > 0.5. Point colors indicate year, with warmer colors indicating earlier years and cooler colors in showing later years.",out.width="50%"}
+include_graphics(file.path(path_mod,"fig_stock-recluta.png"))
+```
+
+```{r fig.cap="\\label{fig:Recdevs} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Recruitment deviations with 95% intervals for the base model (sigmaR = 0.33 ).",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_Recdevs.png"))
+```
+
+```{r fig.cap="\\label{fig:recdevs2_varcheck} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Asymptotic standard errors for the estimated recruitment deviations.",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_recdevs2_varcheck.png"))
+```
+
+```{r fig.cap="\\label{fig:recruit_fit_bias_adjust} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Recruitment bias adjustment plot for early and main.",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_recruit_fit_bias_adjust.png"))
+```
+
+  
+
+\begin{table}[H]
+\centering
+\caption{\label{tb_inputData_desc} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Input data type for the assessment with data series 1989-2025.}
+\includegraphics[width=0.89\linewidth]{`r file.path(path_mod,"tb_inputData_desc.png")`}
+\end{table}
+
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tb_assumption_desc} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model assumptions and settings for the assessment.}
+\includegraphics[width=0.99\linewidth]{`r file.path(path_mod,"tb_assumptions_desc.png")`}
+\end{table}
+
+
+\newpage
+
+# Reliability of the assessment 
+
+
+The  model successfully converged, as evidenced by the Hessian matrix being positive definite and the final gradient being relatively small, with a gradient value of `r convergency`. The "Status" column in Table   \ref{tb:params_est}  shows that the  model configuration has allowed for adequate optimization of the parameters. Additionally, the gradient for all parameters is relatively small. It is important to note that the bounds imposed on the initial parameters have not restricted the search for optimized values, as reflected in the "Afterbound" column.
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tb:params_est} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Parameters estimated by the assessment.}
+\includegraphics[width=0.99\linewidth]{`r file.path(path_mod,"tb_params_est.png")`}
+\end{table}
+
+
+Figure \ref{fig:catchability_biosurvey} presents the biomass data from the surveys used as input in the SS3 model, along with the estimated catchability parameters. The results indicate that catchability values greater than 1 are associated with the highest biomass levels recorded by the *BOCADEVA* survey, which consistently reports the highest biomass compared to other surveys conducted in the same years. The *PELAGO* survey follows, with elevated biomass values observed in 2016, 2020, and 2023, while the *ECOCADIZ* survey shows a peak in 2019. In contrast, the estimated catchability for the *ECOCADIZ-RECLUTAS* survey is below 1. Notably, the biomass data entered for *ECOCADIZ-RECLUTAS* corresponds exclusively to age-0 biomass rather than total biomass.
+
+
+```{r fig.cap="\\label{fig:catchability_biosurvey} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Left panel: Biomass estimates from the \\textit{PELAGO}, \\textit{ECOCADIZ}, \\textit{BOCADEVA}, and \\textit{ECOCADIZ-RECLUTAS} surveys. Right panel: Estimated catchability parameters for the different survey indices based on the corrected final run.",out.width="90%"}
+
+# Cargar las imágenes
+img1 <- png::readPNG(file.path(path_mod,"fig_catchability.png"))
+img2 <- png::readPNG(file.path(path_mod,"fig_indiceBiomass.png"))
+
+# Convertir a grobs (graphic objects) para grid.arrange
+g1 <- grid::rasterGrob(img1, interpolate=TRUE)
+g2 <- grid::rasterGrob(img2, interpolate=TRUE)
+
+# Organizar las imágenes en una cuadrícula
+gridExtra::grid.arrange(g1,g2, ncol=2)
+
+```
+
+Figure \ref{fig:bioSS3_survey} compares biomass estimates from the SS3 model with data from surveys. The SS3 model estimates exhibit a stable trend with moderate fluctuations over time. In contrast, survey data show greater variability. The *PELAGO* survey demonstrates high variability, with notable peaks in specific years, such as 2020. *ECOCADIZ* reports a distinct peak in 2019, while *BOCADEVA* consistently records the highest biomass values, with significant increases in certain years. *ECOCADIZ-RECLUTAS*, representing age-0 biomass, consistently reports lower values compared to other surveys. Biomass values from the surveys differ in magnitude and scale from SS3 model estimates. *BOCADEVA* stands out with the highest biomass values, explaining its elevated catchability estimates. In comparison, *PELAGO* and *ECOCADIZ* align more closely with SS3 estimates in some years, despite occasional peaks in biomass.
+
+```{r fig.cap="\\label{fig:bioSS3_survey} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Comparison of biomass scales: total biomass estimated by the SS3 model (red line) versus observed biomass from surveys (points) (\\textit{PELAGO}, \\textit{ECOCADIZ}, \\textit{BOCADEVA}, and \\textit{ECOCADIZ-RECLUTAS}).",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_biomassSS3_and_surveys.png"))
+```
+
+The catch standard error is set at 0.05, assuming the catch is known. This ensures that the estimates from the SS3 model align with the input catch values. Consequently, the fits to the catch data (Figure \ref{fig:catch_obspred} ) show no evidence of underfitting or overfitting, providing strong support for the appropriateness of the assessment scale.
+
+```{r fig.cap="\\label{fig:catch_obspred} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Comparison of catches scales: catch estimated by the SS3 model (light blue line) versus observed catch (red line).",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_catch_obs_pred.png"))
+```
+
+
+The Figure \ref{fig:indices_fit} shows that the abundance indices from the acoustic surveys exhibit a high level of variability, as reflected by the width of the assumed confidence intervals, with a maximum coefficient of variation of 30%. The model follows the overall trend of the indices, though it encounters some difficulties in accurately fitting the extreme biomass values, both the highest and lowest. However, it adequately reproduces the general trend of variability in biomass levels presented by the survey estimates.
+
+
+```{r fig.cap="\\label{fig:indices_fit} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Observed (points) and fitted (blue line) survey indices for \\textit{PELAGO}, \\textit{ECOCADIZ}, \\textit{BOCADEVA} and \\textit{ECOCADIZ-RECLUTAS}. Vertical error bars represent the 95% confidence intervals calculated from lognormal uncertainty (Obs +- 1.96 SE).",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_indices_fit.png"))
+```
+
+
+Figure \ref{fig:runtest_residuals_indices}  shows that the residuals from the fit of the biomass indices are randomly distributed, with p-values greater than 0.05 (*PELAGO* = `r run_cpue[run_cpue$Index=="PELAGO","runs.p"]`, *ECOCADIZ* = `r run_cpue[run_cpue$Index=="ECOCADIZ","runs.p"]`, *BOCADEVA* = `r run_cpue[run_cpue$Index=="BOCADEVA","runs.p"]`, *ECOCADIZ-RECLUTAS* = `r run_cpue[run_cpue$Index=="ECORECLUTAS","runs.p"]`). The estimated root mean square error (RMSE) for the joint residual analysis is `r jaba_cpue[jaba_cpue$indices == "Combined", "RMSE.perc"]`%.
+
+```{r fig.cap="\\label{fig:runtest_residuals_indices} Anchovy in Subdivision 9.a South (Gulf of Cadiz). a) Run test plots for the fit of acoustic and DEPM survey indices. Green shading indicates no evidence (p>=0.05) and red shading indicates evidence (p<0.05) for rejecting the hypothesis of a randomly distributed residual time series, respectively. The shaded area (green/red) spans three standard residual deviations on either side of zero, and red points outside the shading violate the three-sigma limit for that series. b) Joint residual plots for the fit of acoustic and DEPM survey indices (bottom left panel).  Vertical lines with points show the residuals, and the solid black line show loess smoother through all residuals. Boxplots indicate the median and quantiles in cases where residuals from multiple indices are available for a given year, with the solid black line showing a loess smoother. The root mean square error (RMSE) is included in the top right corner of the panel.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_runtest_residuals_indices.png"))
+```
+
+Figure \ref{fig:Sel_commercial_fleet}  shows the estimated selectivity for the age composition of the commercial fleet, modeled as logistic and constant over time. To account for seasonal patterns, the fleet was divided into four independent quarterly fleets, each operating exclusively in a specific quarter, allowing adjustments for seasonal variations in age composition. Figure \ref{fig:Sel_surveys}  presents the estimated selectivity for the acoustic surveys PELAGO and ECOCADIZ, also modeled as logistic. For ECOCADIZ, selectivity was divided into two periods (2004–2014 and 2015–2023), improving the fit to the observed age composition during the first period.
+
+
+```{r fig.width=7, fig.height=4, dpi=300, fig.cap="\\label{fig:Sel_commercial_fleet} Anchovy in Subdivision 9.a South (Gulf of Cadiz).Estimated selectivity for catch-at-age of commercial fleet (logistic shaped fixed selectivity across all years).",out.width="80%"}
+include_graphics(file.path(path_mod,"fig_Sel_commercial_fleet.png"))
+```
+
+
+```{r fig.cap="\\label{fig:Sel_surveys} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Estimated selectivity for catch-at-age of surveys (logistic shaped fixed selectivity across all years)",out.width="80%"}
+include_graphics(file.path(path_mod,"fig_Sel_surveys.png"))
+```
+
+The model achieves a good fit to the observed mean lengths, except in 2020, when the length distributions for commercial catches in the first and second quarters were derived from 2018–2019 data and the 2020 *PELAGO* age-length key. This resulted in a significant deviation in the estimated mean age for that year (approximately 1.5) compared to the average observed between 2011 and 2025 (close to 1) (Figure \ref{fig:meanage_fit_Seine}). For the *PELAGO* survey, the model shows a good fit from 2014 to 2019 but tends to overestimate age-1 and underestimate age-2 during the 2020–2024 period. For the *ECOCADIZ* survey, the overall fit is adequate, although in 2020 and 2023, there is a tendency to overestimate age-1 and underestimate age-0 (Figure \ref{fig:meanage_fit_Surveys}).
+
+```{r fig.width=5, fig.height=6, dpi=300, fig.cap="\\label{fig:meanage_fit_Seine} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Mean age for commercial fleet by quarters with 95% confidence intervals based on current sample sizes. Francis data weighting method TA1.8: thinner intervals (with capped ends) show the result of further adjusting sample sizes based on the suggested multiplier (with 95% interval) for age data. The blue line corresponds to the estimated mean age.",out.width="90%"}
+
+# Cargar las imágenes
+img1 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_SeineQ1.png"))
+img2 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_SeineQ2.png"))
+img3 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_SeineQ3.png"))
+img4 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_SeineQ4.png"))
+
+
+# Convertir a grobs (graphic objects) para grid.arrange
+g1 <- grid::rasterGrob(img1, interpolate=TRUE)
+g2 <- grid::rasterGrob(img2, interpolate=TRUE)
+g3 <- grid::rasterGrob(img3, interpolate=TRUE)
+g4 <- grid::rasterGrob(img4, interpolate=TRUE)
+
+# Organizar las imágenes en una cuadrícula
+gridExtra::grid.arrange(g1, g2, g3, g4, ncol=1)
+
+
+```
+
+
+```{r fig.width=5, fig.height=6, dpi=300, fig.cap="\\label{fig:meanage_fit_Surveys} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Mean age for \\textit{PELAGO} and  \\textit{ECOCADIZ} with 95% confidence intervals based on current sample sizes. Francis data weighting method TA1.8: thinner intervals (with capped ends) show the result of further adjusting sample sizes based on the suggested multiplier (with 95% interval) for age data. The blue line corresponds to the estimated mean age.",out.width="90%"}
+
+# Cargar las imágenes
+img2 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_Pelago.png"))
+img3 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_Ecocadiz.png"))
+#img4 <- png::readPNG(file.path(path_mod,"fig_meanage_fit_EcocadizRecl.png"))
+
+# Convertir a grobs (graphic objects) para grid.arrange
+g2 <-  grid::rasterGrob(img2, interpolate=TRUE)
+g3 <-  grid::rasterGrob(img3, interpolate=TRUE)
+#g4 <- rasterGrob(img4, interpolate=TRUE)
+
+# Organizar las imágenes en una cuadrícula
+gridExtra::grid.arrange(g2, g3, ncol=1)
+
+```
+
+Figure \ref{fig:age_fit_agg} shows the estimated age compositions, aggregated over time, for the *SEINE* commercial fleet and the *ECOCADIZ* and *PELAGO* acoustic surveys. All data sources are characterized by a high proportion of young individuals (ages 0 and 1), with a marked decline in older age classes. The green lines represent the model fits, demonstrating good agreement and accurate reconstruction of the aggregated age compositions. However, certain years exhibit variability in the age compositions of *SEINE*, *PELAGO*, and *ECOCADIZ*, as detailed in Figures \ref{fig:age_fit_SeineQ1} to \ref{fig:age_fit_Pelago}.
+
+
+```{r fig.cap="\\label{fig:age_fit_agg} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the aggregated age composition data from the \\textit{SEINE} fishery, and the acoustic surveys \\textit{PELAGO} and \\textit{ECOCADIZ}. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_agg.png"))
+
+```
+
+
+
+```{r fig.cap="\\label{fig:age_fit_SeineQ1} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the age composition data from the \\textit{SEINEQ1} fishery, by year and quarter. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_SeineQ1.png"))
+
+```
+
+```{r fig.cap="\\label{fig:age_fit_SeineQ2} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the age composition data from the \\textit{SEINEQ2} fishery, by year and quarter. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_SeineQ2.png"))
+```
+
+```{r fig.cap="\\label{fig:age_fit_SeineQ3} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the age composition data from the \\textit{SEINEQ3} fishery, by year and quarter. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_SeineQ3.png"))
+```
+
+```{r fig.cap="\\label{fig:age_fit_SeineQ4} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the age composition data from the \\textit{SEINEQ4} fishery, by year and quarter. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_SeineQ4.png"))
+```
+
+```{r fig.cap="\\label{fig:age_fit_Pelago} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the age composition data from the \\textit{PELAGO} spring survey by year. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_Pelago.png"))
+```
+
+```{r  fig.cap="\\label{fig:age_fit_Ecocadiz} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Model fit to the age composition data from the \\textit{ECOCADIZ} summer survey by year. The green line represents the model estimates, while the shaded grey area shows the observed data.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_age_fit_Ecocadiz.png"))
+```
+
+
+Bubble plots of the residuals from the SEINE data fit are presented in Figure \ref{fig:age_residuals_Seine}, while those for the survey age data fit are shown in Figure \ref{fig:age_residuals_Surveys}.
+
+```{r fig.width=5, fig.height=6, dpi=300, fig.cap="\\label{fig:age_residuals_Seine} Anchovy in Subdivision 9.a South (Gulf of Cadiz).  Pearson residuals, comparing across fleets. Closed bubbles are positive residuals (observed > expected) and open negative residuals (observed < expected).",out.width="90%"}
+
+# Cargar las imágenes
+img1 <- png::readPNG(file.path(path_mod,"fig_age_residuals_SeineQ1.png"))
+img2 <- png::readPNG(file.path(path_mod,"fig_age_residuals_SeineQ2.png"))
+img3 <- png::readPNG(file.path(path_mod,"fig_age_residuals_SeineQ3.png"))
+img4 <- png::readPNG(file.path(path_mod,"fig_age_residuals_SeineQ4.png"))
+
+# Convertir a grobs (graphic objects) para grid.arrange
+g1 <- grid::rasterGrob(img1, interpolate=TRUE)
+g2 <- grid::rasterGrob(img2, interpolate=TRUE)
+g3 <- grid::rasterGrob(img3, interpolate=TRUE)
+g4 <- grid::rasterGrob(img4, interpolate=TRUE)
+
+# Organizar las imágenes en una cuadrícula
+gridExtra::grid.arrange(g1,g2, g3, g4, ncol=1)
+
+```
+
+```{r fig.width=5, fig.height=6, dpi=300, fig.cap="\\label{fig:age_residuals_Surveys} Anchovy in Subdivision 9.a South (Gulf of Cadiz).  Pearson residuals, comparing across surveys. Closed bubbles are positive residuals (observed > expected) and open negative residuals (observed < expected).",out.width="90%"}
+
+# Cargar las imágenes
+img1 <- png::readPNG(file.path(path_mod,"fig_age_residuals_Pelago.png"))
+img2 <- png::readPNG(file.path(path_mod,"fig_age_residuals_Ecocadiz.png"))
+#img3 <- png::readPNG(file.path(path_mod,"fig_age_residuals_EcocadizRecl.png"))
+
+# Convertir a grobs (graphic objects) para grid.arrange
+g1 <- grid::rasterGrob(img1, interpolate=TRUE)
+g2 <- grid::rasterGrob(img2, interpolate=TRUE)
+#g3 <- rasterGrob(img3, interpolate=TRUE)
+
+# Organizar las imágenes en una cuadrícula
+gridExtra::grid.arrange(g1,g2, ncol=1)
+
+```
+
+
+
+The Figure \ref{fig:runtest_residuals_age} shows that the residuals from the fit of the age proportions are randomly distributed, with p-values greater than 0.05 in the case of the commercial fleet (*SEINE_Q1*: `r run_age[run_age$Index=="SEINE_Q1","runs.p"]`, *SEINE_Q2*: `r run_age[run_age$Index=="SEINE_Q2","runs.p"]`, *SEINE_Q3*: `r run_age[run_age$Index=="SEINE_Q3","runs.p"]`, *SEINE_Q4*: `r run_age[run_age$Index=="SEINE_Q4","runs.p"]`) and the acoustic surveys  *ECOCADIZ*: `r run_age[run_age$Index=="ECOCADIZ","runs.p"]`, and with p-values less than 0.05 in the case of  *PELAGO*  (`r run_age[run_age$Index=="PELAGO","runs.p"]`). The estimated root mean square error (RMSE) for the joint residual analysis is `r jaba_age[jaba_age$indices == "Combined", "RMSE.perc"]`%.
+
+<!-- Some violations of the three-standard-deviation limit are observed for the commercial fleet (*SEINE*) during the fourth quarter of 1991, 1996, and 2012, as well as in the *PELAGO* survey in the last year of the series (2023). In the case of the *ECOCADIZ* survey, the residuals are not randomly distributed as indicated by a p-value of `r run_age[run_age$Index=="ECOCADIZ","runs.p"]`, with several violations of the three-standard-deviation limit observed, primarily from 2018 to 2023.  -->
+
+
+
+```{r fig.cap="\\label{fig:runtest_residuals_age} Anchovy in Subdivision 9.a South (Gulf of Cadiz). a) Runs test results for fits to annual mean age estimates for the surveys (\\textit{PELAGO} and  \\textit{ECOCADIZ}), and the fishery (\\textit{SEINE}). Green shaded (green/red) area spans three residual standard deviations to either side from zero, and the red points outside of the shading violate the 'three-sigma limit' for that series.  b) Joint residual plots for annual mean length estimates for surveys and fishery (bottom left panel).  Vertical lines with points show the residuals, and the solid black line show loess smoother through all residuals. Root-mean squared error (RMSE) is included in the upper right-hand corner of the panel.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_runtest_residuals_age.png"))
+
+```
+
+The retrospective analysis of the assessment model indicates that, according to Mohn's rho (mean of retrospective anomalies), data reduction results in a pattern of overestimation of fishing mortality (rho = `r as.numeric(rho_tbl[2,2])`) and underestimation of spawning biomass (rho = `r as.numeric(rho_tbl[1,2])`) (Figure \ref{fig:Retro} and Table \ref{tb:monhnsRo}). Additionally, an overestimation pattern is observed for recruitment (rho = `r as.numeric(rho_tbl[3,2])`) (Table \ref{tb:monhnsRo}). These Mohn's rho values, while mostly within the recommended bounds proposed by @HurtadoFerro2014 for short-lived species (between -0.22 and 0.30).
+
+\begin{table}[H]
+\centering
+\caption{\label{tb:monhnsRo} Anchovy in Subdivision 9.a South (Gulf of Cadiz). The Monh’s rho is the average of the five last year's relative biases.}
+\includegraphics[width=0.50\linewidth]{`r file.path(path_retro,"table_mohns_rho.png")`}
+\end{table}
+
+
+```{r fig.cap="\\label{fig:Retro} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Retrospective analysis of spawning stock biomass (SSB) and fishing mortality (F). Models  conducted by re-fitting the reference model (Ref) after removing five years of observations, one year at a time sequentially. The retrospective results are shown the entire time series. Mohn's rho statistic and the corresponding 'hindcast rho' values (in brackets) are printed at the top of the panels. One-year-ahead projections denoted by color-coded dashed lines with terminal points are shown for each model. Grey shaded areas are the 95% confidence intervals from the reference model.",out.width="80%"}
+include_graphics(file.path(path_retro,"Retro.png"))
+
+```
+
+
+
+The summarised results of the stock assessment are shown in Table \ref{tb:timeseries}. The spawning stock biomass (SSB) has a historical mean of `r round(agg_Value2[agg_Value2$type == "SSB", "Value.mean", drop = TRUE] / 1000, 2)`  thousand tonnes, with a maximum of `r round(agg_Value2[agg_Value2$type == "SSB", "Value.max", drop = TRUE] / 1000, 2)`  thousand tonnes recorded in `r agg_Value2[agg_Value2$type == "SSB", "year.max"]`   and a minimum of  `r round(agg_Value2[agg_Value2$type == "SSB", "Value.min", drop = TRUE] / 1000, 2)`  thousand tonnes in `r agg_Value2[agg_Value2$type == "SSB", "year.min", drop = TRUE]`. Confidence intervals range from `r round(agg_CV[agg_CV$type == "SSB", "Value.max", drop = TRUE], 2)` to `r round(agg_CV[agg_CV$type == "SSB", "Value.min", drop = TRUE], 2)`, with an average of `r round(agg_CV[agg_CV$type == "SSB", "Value.mean", drop = TRUE], 2)`. In 2025, the SSB is estimated to be `r round((datavb[datavb$type == "SSB" & datavb$year == 2025, "Value", drop = TRUE] / agg_Value2[agg_Value2$type == "SSB", "Value.mean", drop = TRUE])-1, 2) * 100`% over the historical mean and `r round((datavb[datavb$type == "SSB" & datavb$year == 2025, "Value", drop = TRUE] / datavb[datavb$type == "SSB" & datavb$year == 2024, "Value", drop = TRUE])-1, 2) * 100`% higher than the 2024 estimate.
+
+Recruitment (Rt) has a historical mean of `r round(agg_Value2[agg_Value2$type == "Rt", "Value.mean", drop = TRUE] / 1000000, 2)` billion recruits, with a maximum of   `r round(agg_Value2[agg_Value2$type == "Rt", "Value.max", drop = TRUE] / 1000000, 2)` billion recruits in `r agg_Value2[agg_Value2$type == "Rt", "year.max"]`  and a minimum of `r round(agg_Value2[agg_Value2$type == "Rt", "Value.min", drop = TRUE] / 1000000, 2)` billion recruits in `r agg_Value2[agg_Value2$type == "Rt", "year.min", drop = TRUE]`. Confidence intervals vary from `r round(agg_CV[agg_CV$type == "Rt", "Value.max", drop = TRUE], 2)` to `r round(agg_CV[agg_CV$type == "Rt", "Value.min", drop = TRUE], 2)`, with an average of `r round(agg_CV[agg_CV$type == "Rt", "Value.mean", drop = TRUE], 2)`. In 2025, recruitment is estimated to be `r round((datavb[datavb$type == "Rt" & datavb$year == 2023, "Value", drop = TRUE] / agg_Value2[agg_Value2$type == "Rt", "Value.mean", drop = TRUE])-1, 2) * 100`% higher the historical mean and `r round(1- (datavb[datavb$type == "Rt" & datavb$year == 2025, "Value", drop = TRUE] / datavb[datavb$type == "Rt" & datavb$year == 2024, "Value", drop = TRUE]), 2) * 100`%  below than the 2024 estimate
+
+Fishing mortality (F) has a historical mean of `r round(agg_Value2[agg_Value2$type == "Ft", "Value.mean", drop = TRUE], 2)`, with a maximum of  `r round(agg_Value2[agg_Value2$type == "Ft", "Value.max", drop = TRUE], 2)`  recorded in `r agg_Value2[agg_Value2$type == "Ft", "year.max"]`  and a minimum of `r round(agg_Value2[agg_Value2$type == "Ft", "Value.min", drop = TRUE], 2)`  in `r agg_Value2[agg_Value2$type == "Ft", "year.min", drop = TRUE]`. Confidence intervals range from `r round(agg_CV[agg_CV$type == "Ft", "Value.max", drop = TRUE], 2)` to `r round(agg_CV[agg_CV$type == "Ft", "Value.min", drop = TRUE], 2)`, with an average of `r round(agg_CV[agg_CV$type == "Ft", "Value.mean", drop = TRUE], 2)`. In 2025, F is estimated to be `r round(1- (datavb[datavb$type == "Ft" & datavb$year == 2025, "Value", drop = TRUE] / agg_Value2[agg_Value2$type == "Ft", "Value.mean", drop = TRUE]), 2) * 100`% below the historical mean and  `r round(1- (datavb[datavb$type == "Ft" & datavb$year == 2025, "Value", drop = TRUE] / datavb[datavb$type == "Ft" & datavb$year == 2024, "Value", drop = TRUE]), 2) * 100`% below than the 2023 estimate.
+
+Figure  \ref{fig:time_series} provides a comparison between the Final Assessment (1989–2025) and the Last Year Assessment conducted during WGHANSA 2024 (ICES, 2024a) for the period 1989–2024. The updated data from the Final Assessment 2025 adjust the trends estimated in the Last Year Assessment for 2024, indicating a `r round(df_2024$Diff[3],0)`% reduction in fishing mortality (F), a `r round(-df_2024$Diff[2],0)`% increase in recruitment, and a `r round(-df_2024$Diff[1],0)`% increase in spawning stock biomass (SSB) for that year.
+
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tb:timeseries} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Final assessment (1989-2025). Stock summary table. All weights are in tonnes, recruitment in thousands.}
+\includegraphics[width=0.70\linewidth]{`r file.path(path_mod,"tb_timeseries.png")`}
+\end{table}
+
+
+```{r fig.cap="\\label{fig:time_series} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Final assessment (1989-2025). Stock summary table. All weights are in tonnes, recruitment in thousands",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_comparison_assessment.png"))
+```
+
+The 2025 assessment shows higher abundance and biomass at younger ages, consistent with the updated survey observations incorporated in the model (Figure  \ref{fig:comp_numberatage} and \ref{fig:comp_biomassatage}). 
+```{r fig.cap="\\label{fig:comp_numberatage} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Comparison of estimated numbers-at-age between the WGHANSA 2024 and WGHANSA 2025 assessments for years 2024 and 2025. Each panel represents a quarter, with age-specific numbers (ages 0–3).",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_comparison_numberatage.png"))
+```
+
+
+```{r fig.cap="\\label{fig:comp_biomassatage} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Comparison of estimated biomass-at-age between the WGHANSA 2024 and WGHANSA 2025 assessments for years 2024 and 2025. Each panel represents a quarter, with age-specific numbers (ages 0–3).",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_comparison_biomassatage.png"))
+```
+
+Figure \ref{fig:comp_weight}  shows the comparison of mean weight-at-age, indicating that both assessments display similar seasonal and age-related patterns, with slightly higher weights-at-age in the 2025 assessment, particularly at older ages in quarters 1 and 4. 
+
+```{r fig.cap="\\label{fig:comp_weight} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Weight-at-age (kg) estimates for 2024 and 2025 from the WGHANSA 2024 and WGHANSA 2025 assessments.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_comparison_weightatage.png"))
+```
+
+The parameters associated with selectivity and catchability are highly consistent between the WGHANSA_2024 and WGHANSA_2025 assessments, with no meaningful changes in their estimated values (Figures \ref{fig:comp_selectivity} and \ref{fig:comp_catchability}).
+
+```{r fig.cap="\\label{fig:comp_selectivity} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Comparison of selectivity-at-age for the 2024 and 2025 assessments.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_comparison_selectivityatage.png"))
+```
+
+```{r fig.cap="\\label{fig:comp_catchability} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Comparison of survey catchability estimates between the 2024 and 2025 assessments.",out.width="90%"}
+include_graphics(file.path(path_mod,"fig_comparison_catchability.png"))
+```
+
+## Biological reference points
+
+ICES employs two types of reference points for the management of Category 1 stocks: precautionary approach (PA) reference points and maximum sustainable yield (MSY) reference points. PA reference points are used to evaluate the stock status relative to precautionary criteria, whereas MSY reference points guide management toward sustainable exploitation levels.
+
+The key reference point under the precautionary approach is $B_{lim}$, from which $B_{pa}$, $F_{lim}$, and $F_{pa}$ are derived. When $B_{lim}$ cannot be directly estimated, it is derived from $B_{pa}$. For short-lived species (3–6 years) characterized by high natural mortality rates (>=1.0) and cohorts that contribute to the fishery for only one or two years, additional considerations apply, requiring specific approaches for estimating these reference points.
+
+The reference points for anchovy in the Gulf of Cadiz were estimated following the ICES guidelines for calculating reference points for Category 1 and 2 stocks [@ICES2017_pbr_cat1y2; @ICES2017_MSY]. According to these guidelines, the characteristics of the stock–recruitment relationship (Figure \ref{fig:fig_curvaSR}) classify this stock as a “type 5 stock,” i.e., stocks that show no evidence of impaired recruitment and lack a clearly defined stock–recruitment relationship, with no apparent dependency between the two variables. Under this classification, the estimation of $B_{loss}$ is possible using the standard method, corresponding to the spawning stock biomass (SSB) estimated for 2010. The fact that the adopted methodology treats $B_{loss}$ as $B_{pa}$ rather than $B_{lim}$ aligns more closely with the guidelines for type 6 stocks—stocks with a narrow dynamic range of SSB and no evidence of recruitment impairment, past or present [@ICES2017_pbr_cat1y2].
+  
+
+```{r fig.cap="\\label{fig:fig_curvaSR} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Stock–recruitment relationship. The colors of the points represent the years, where warm tones indicate older years and cool tones correspond to more recent years.",out.width="70%"}
+include_graphics(file.path(path_mod,"fig_stock-recluta_0.png"))
+```
+
+This revised approach is justified by the fact that assuming $B_{lim}$ equal to $B_{loss}$, as in previous assessments, would yield $B_{lim} = 0.4 * B_0$, a proportion considered unrealistically high. This suggests that the biomass range encompassed in the assessment is relatively narrow.
+
+Consequently, $B_{lim}$ was estimated as:
+
+$B_{lim} = B_{pa} * exp(-1.645 * \sigma_B) = 4 721$ t
+
+where $B_{pa} = B_{loss}$ and $\sigma_B = 0.2$, the same value applied in other fisheries.
+
+For further methodological details, see @ICES2024_WKBANSP.
+
+# Advice 
+```{r}
+load(paste0(path_mod,"/tables_advice.RData"))
+```
+
+In the case of anchovy in the Gulf of Cadiz, the stock was assessed in 2024 (ICES WGHANSA-2 2024; [@ICES2024_ADVICE]) and initially classified as Category 1 with a short-term forecast. However, the MSY B<sub>escapement</sub> strategy for short-lived Category 1 stocks could not be applied because F<sub>cap</sub> has not yet been defined.
+
+The catch advice ultimately provided by ICES for 2026 therefore followed the ICES framework for short-lived Category 3 stocks, applying the 1-over-2 rule [@ICES2024_advicerules]. This rule is constrained by an uncertainty limit of ±80% relative to the previous year’s recommended catch, according to the following algorithm:
+
+\[
+A_{y+1} =
+\left\lbrace
+\begin{array}{lll}
+0.2A_y & \text{if } \dfrac{I_{current}}{\left(I_{y-1}+I_{y-2}\right)/2} < 0.2 \\[6pt]
+A_y \dfrac{I_{current}}{\left(I_{y-1}+I_{y-2}\right)/2} & \text{if } 0.2 \le \dfrac{I_{current}}{\left(I_{y-1}+I_{y-2}\right)/2} \le 1.8 \\[6pt]
+1.8A_y & \text{if } \dfrac{I_{current}}{\left(I_{y-1}+I_{y-2}\right)/2} > 1.8
+\end{array}
+\right\rbrace
+\times
+\left[\min\left(1,\dfrac{I_{current}}{I_{trigger}}\right)\right].
+\]
+
+Here, \(A_y\) represents the recommended catch for year \(y\), and \(I_{current}\) denotes the spawning-stock biomass (SSB) estimated for the most recent year by the SS3 assessment model. The first and third components of the equation implement the symmetric ±80% uncertainty cap, whereas the final term represents the biomass safeguard, based on a trigger biomass index (\(I_{trigger}\)), below which the advice is proportionally reduced. This safeguard has been shown to reduce risks associated with this management system.
+
+For the 2026 advice, the SSB estimated by the SS3 model was used as the biomass index. The value of \(A_{y+1}\) was calculated from the ratio between the most recent index value (index A = `r advice_tbl$Value[1]` t) and the mean of the two preceding values (index B = `r advice_tbl$Value[2]`  t), resulting in an index ratio \(A/B =\ `r advice_tbl$Value[3]`). This ratio was multiplied by the recommended catch for 2025 (`r advice_tbl$Value[6]` t), yielding a catch advice of `r advice_tbl$Value[8]` t for 2026.
+
+Because the A/B ratio fell within the proportional segment of the 1-over-2 rule, the ±80% uncertainty cap was not activated. Moreover, since index A was above the biomass trigger threshold \(I_{trigger} = B_{pa} = 6 561 \text{ t}\), the biomass safeguard did not apply. The resulting recommendation represents an increase of `r advice_tbl$Value[9]` relative to the previous year’s advice. Discards are considered negligible (Table \ref{tab:tb_TAC_1over2}).
+
+\begin{table}[H]
+\centering
+\caption{\label{tab:tb_TAC_1over2} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Basis for the catch scenarios.}
+\includegraphics[width=0.70\linewidth]{`r file.path(path_mod,"tb_TAC_1over2.png")`}
+\end{table}
+
+
+```{r fig.cap="\\label{tab:tb_TAC_1over2} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Basis for the catch scenarios.", out.width="70%",eval=FALSE}
+include_graphics(file.path(path_mod,"tb_TAC_1over2.png"))
+```
+For the 2026 catch advice, short-term projections for this and other catch scenarios are presented in Tables \ref{tab:supuesto_forecast} and \ref{tab:forecast}.
+
+
+# Short-term projections
+
+The SS3 projection module was used to perform short-term forecasts, incorporating the model's final year conditions, associated uncertainties, and varying fishing intensities. The initial stock size was estimated based on the abundance of ages 0–3 as of January 1 of the final assessment year, while the spawning stock biomass ($SSB$) was calculated for April 1. Natural mortality and maturity rates were held constant, with selectivity and weight-at-age averaged over the last four years (2022–2025). Recruitment for the forecast year was modeled using the Beverton-Holt stock-recruitment relationship in Stock Synthesis, and the status quo fishing mortality ($F_{sq}$) was based on the apical F value (maximum F at age, which corresponds with F at age 3 in this case) estimated for 2025 (Table \ref{tab:supuesto_forecast}).
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tab:supuesto_forecast} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Forecast assumptions in recruitment and F for current stock assessment forecast (2025).}
+\includegraphics[width=0.70\linewidth]{`r file.path("output/stf/SR_Blim_other/NewYear_v3","tb_forecast.png")`}
+\end{table}
+
+
+Multipliers of $F_{sq} (F_{sq} * Mult)$ were evaluated with values of 0, 0.8, 1, and 1.2. Additional  alternatives, such as the average catch in the last 6 years ($Catch_{mean2020-2025}$) and the median historical apical $F(median historic)$, were also analyzed. An iterative process was applied to identify the multiplier required to achieve a 2026 catch that would result in specific probabilities of the 2026 $SSB$ falling below $B_{lim}$ and $B_{pa}$. These probabilities included $p(SSB_{2026} \leq B_{lim})$ = 0.05 and 0.5, as well as $p(SSB_{2026} \leq B_{pa})$ = 0.05 and 0.5.
+
+Table \ref{tab:forecast} presents the management options derived from these short-term projections, evaluated under different levels of fishing mortality. The results include projected catches for 2026 (in tons), estimated $SSB$ for 2026 (in tons), and the probabilities of $SSB_{2026}$ falling below $B_{lim}$.
+
+
+\begin{table}[H]
+\centering
+\caption{\label{tab:forecast} Anchovy in Subdivision 9.a South (Gulf of Cadiz). Short-term forecast for management options. Catch and SSB in tonnes.}
+\includegraphics[width=0.99\linewidth]{`r file.path("output/stf/SR_Blim_other/NewYear_v3","tb_short_term.png")`}
+\vspace{0.5em}
+\begin{minipage}{0.95\linewidth}
+\footnotesize
+\textbf{Notes:}
+\begin{itemize}
+    \item[] [TAC 2025] * [index ratio]: ICES framework for category 3 short-lived stocks using the 1-over-2 rule was applied (ICES, 2020a).
+    \item[] pBlim 2026: Probability of SSB being below $B_{lim}$ in 2026 (short-term probability of SSB $< B_{lim}$).
+    \item[] SSB change: SSB (2026) relative to SSB (2025).
+    \item[] Catch change: Catch (2026) relative to the 2025 TAC (7 266 tonnes).
+    \item[] ADV change: Advice for 2026 relative to advice for 2025 (7 266 tonnes).
+\end{itemize}
+\end{minipage}
+\end{table}
+
+\newpage
+
+# References
